@@ -7,4 +7,8 @@ edition = "2024"
 name = "2088"
 path = "src/2088.rs"
 
+[[bin]]
+name = "1992"
+path = "src/1992.rs"
+
 [dependencies]
