@@ -1,0 +1,10 @@
+[package]
+name = "LeetCode"
+version = "0.1.0"
+edition = "2024"
+
+[[bin]]
+name = "2088"
+path = "src/2088.rs"
+
+[dependencies]
