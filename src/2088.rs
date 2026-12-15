@@ -1,50 +1,40 @@
 struct Solution;
 
 impl Solution {
-    pub fn count_pyramids(mut grid: Vec<Vec<i32>>) -> i32 {
-        let n = grid.len();
-        let m = grid[0].len();
-
-        for i in 0..n {
-            for j in 1..m {
-                grid[i][j] += grid[i][j - 1];
-            }
-        }
-
+    fn count<'a, I>(it: I) -> i32
+    where
+        I: ExactSizeIterator<Item = &'a Vec<i32>> + Clone,
+    {
         let mut ans = 0;
-        for i in 0..(n - 1) {
+        let n = it.len();
+        let m = it.clone().next().map_or(0, Vec::len);
+        for (i, row) in it.clone().take(n - 1).enumerate() {
             for j in 1..(m - 1) {
-                if grid[i][j] - grid[i][j - 1] == 1 {
-                    for k in (i + 1)..n {
-                        let d = k - i;
-                        let low = if j >= d + 1 { grid[k][j - d - 1] } else { 0 };
-                        if j + d < m && grid[k][j + d] - low == 2 * d as i32 + 1 {
-                            ans += 1;
-                        } else {
-                            break;
-                        }
-                    }
-                }
-            }
-        }
-
-        for i in 1..n {
-            for j in 1..(m - 1) {
-                if grid[i][j] - grid[i][j - 1] == 1 {
-                    for k in (0..=(i - 1)).rev() {
-                        let d = i - k;
-                        let low = if j >= d + 1 { grid[k][j - d - 1] } else { 0 };
-                        if j + d < m && grid[k][j + d] - low == 2 * d as i32 + 1 {
-                            ans += 1;
-                        } else {
-                            break;
-                        }
-                    }
+                if row[j] - row[j - 1] == 1 {
+                    ans += (1..)
+                        .zip(it.clone().skip(i + 1))
+                        .take_while(|&(d, row)| {
+                            let low = if j > d { row[j - d - 1] } else { 0 };
+                            j + d < m && row[j + d] - low == 2 * d as i32 + 1
+                        })
+                        .count() as i32;
                 }
             }
         }
 
         ans
+    }
+
+    pub fn count_pyramids(mut grid: Vec<Vec<i32>>) -> i32 {
+        let m = grid[0].len();
+
+        for row in &mut grid {
+            for j in 1..m {
+                row[j] += row[j - 1];
+            }
+        }
+
+        Self::count(grid.iter()) + Self::count(grid.iter().rev())
     }
 }
 
