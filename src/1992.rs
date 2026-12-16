@@ -10,7 +10,7 @@ impl Solution {
         for i in 0..n {
             for j in 0..m {
                 if land[i][j] == 1 {
-                    farmlands.push(Self::one_famrland(&mut land, i, j));
+                    farmlands.push(Self::one_farmland(&mut land, i, j).to_vec());
                 }
             }
         }
@@ -18,23 +18,15 @@ impl Solution {
         farmlands
     }
 
-    fn one_famrland(land: &mut [Vec<i32>], i: usize, j: usize) -> Vec<i32> {
-        let width = land[i]
-            .iter()
-            .skip(j)
-            .take_while(|&cell| *cell == 1)
-            .count();
-        let mut height = 0usize;
+    fn one_farmland(land: &mut [Vec<i32>], i: usize, j: usize) -> [i32; 4] {
+        let width = land[i][j..].iter().take_while(|&&cell| cell == 1).count();
+        let height = land[i..].iter().take_while(|row| row[j] == 1).count();
 
-        land.iter_mut()
-            .skip(i)
-            .take_while(|row| row[j] == 1)
-            .for_each(|row| {
-                height += 1;
-                row.iter_mut().skip(j).take(width).for_each(|x| *x = 0);
-            });
+        for row in &mut land[i..i + height] {
+            row[j..j + width].fill(0);
+        }
 
-        vec![
+        [
             i as i32,
             j as i32,
             (i + height - 1) as i32,
