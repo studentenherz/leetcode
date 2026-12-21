@@ -11,4 +11,8 @@ path = "src/2088.rs"
 name = "1992"
 path = "src/1992.rs"
 
+[[bin]]
+name = "2104"
+path = "src/2104.rs"
+
 [dependencies]
