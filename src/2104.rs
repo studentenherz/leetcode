@@ -4,75 +4,49 @@ impl Solution {
     pub fn sub_array_ranges(nums: Vec<i32>) -> i64 {
         let mut sum = 0i64;
 
-        let mut stack = Vec::<usize>::new();
+        let next_le = Self::next_where(&nums, i32::le);
+        let prev_lt = Self::prev_where(&nums, i32::lt);
+        let next_ge = Self::next_where(&nums, i32::ge);
+        let prev_gt = Self::prev_where(&nums, i32::gt);
 
-        // First less or equal to the right
-        let mut first_leq = vec![0usize; nums.len()];
         for i in 0..nums.len() {
-            while let Some(prev) = stack.last()
-                && nums[i] <= nums[*prev]
-            {
-                first_leq[*prev] = i;
-                stack.pop();
-            }
-            stack.push(i);
-        }
-        while let Some(prev) = stack.last() {
-            first_leq[*prev] = nums.len();
-            stack.pop();
-        }
+            let left_max = prev_lt[i].map_or(i + 1, |p| i - p);
+            let right_max = next_le[i].unwrap_or(nums.len()) - i;
+            let count_max = (left_max * right_max) as i64;
 
-        // Now back
-        for i in (0..nums.len()).rev() {
-            while let Some(prev) = stack.last()
-                && nums[i] < nums[*prev]
-            {
-                // SAFETY: we checked there is a value already
-                let prev = unsafe { stack.pop().unwrap_unchecked() };
-                let narrays = (first_leq[prev] as i64 - prev as i64) * (prev as i64 - i as i64);
-                sum -= i64::from(nums[prev]) * narrays;
-            }
-            stack.push(i);
-        }
-        while let Some(prev) = stack.pop() {
-            let narrays = (first_leq[prev] as i64 - prev as i64) * (prev as i64 + 1_i64);
+            let left_min = prev_gt[i].map_or(i + 1, |p| i - p);
+            let right_min = next_ge[i].unwrap_or(nums.len()) - i;
+            let count_min = (left_min * right_min) as i64;
 
-            sum -= i64::from(nums[prev]) * narrays;
-        }
-
-        let mut first_geq = vec![0usize; nums.len()];
-        for i in 0..nums.len() {
-            while let Some(prev) = stack.last()
-                && nums[i] >= nums[*prev]
-            {
-                first_geq[*prev] = i;
-                stack.pop();
-            }
-            stack.push(i);
-        }
-        while let Some(prev) = stack.last() {
-            first_geq[*prev] = nums.len();
-            stack.pop();
-        }
-
-        // Now back
-        for i in (0..nums.len()).rev() {
-            while let Some(prev) = stack.last()
-                && nums[i] > nums[*prev]
-            {
-                // SAFETY: we checked there is a value already
-                let prev = unsafe { stack.pop().unwrap_unchecked() };
-                let narrays = (first_geq[prev] as i64 - prev as i64) * (prev as i64 - i as i64);
-                sum += i64::from(nums[prev]) * narrays;
-            }
-            stack.push(i);
-        }
-        while let Some(prev) = stack.pop() {
-            let narrays = (first_geq[prev] as i64 - prev as i64) * (prev as i64 + 1_i64);
-            sum += i64::from(nums[prev]) * narrays;
+            sum += i64::from(nums[i]) * (count_max - count_min);
         }
 
         sum
+    }
+
+    fn next_where(nums: &[i32], cmp: impl Fn(&i32, &i32) -> bool) -> Vec<Option<usize>> {
+        Self::first_occurence(nums.iter().copied().enumerate(), cmp)
+    }
+
+    fn prev_where(nums: &[i32], cmp: impl Fn(&i32, &i32) -> bool) -> Vec<Option<usize>> {
+        Self::first_occurence(nums.iter().copied().enumerate().rev(), cmp)
+    }
+
+    fn first_occurence(
+        nums: impl ExactSizeIterator<Item = (usize, i32)>,
+        cmp: impl Fn(&i32, &i32) -> bool,
+    ) -> Vec<Option<usize>> {
+        let mut stack = Vec::<(usize, i32)>::new();
+        let mut result = vec![None; nums.len()];
+
+        for (i, num) in nums {
+            while let Some((prev, _)) = stack.pop_if(|(_, prev_num)| cmp(prev_num, &num)) {
+                result[prev] = Some(i);
+            }
+            stack.push((i, num));
+        }
+
+        result
     }
 }
 
