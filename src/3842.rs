@@ -2,21 +2,28 @@ struct Solution;
 
 impl Solution {
     pub fn toggle_light_bulbs(bulbs: Vec<i32>) -> Vec<i32> {
-        let mut lights = [false; 101];
+        let mut lights = 0u128;
 
         for bulb in bulbs {
-            lights[bulb as usize] = !lights[bulb as usize];
+            lights ^= 1u128 << bulb;
         }
 
-        lights
-            .into_iter()
-            .enumerate()
-            .filter_map(|(i, on)| if on { Some(i as i32) } else { None })
-            .collect()
+        let mut on = vec![];
+        let mut i = 0;
+        while lights > 0 {
+            if lights & 1 != 0 {
+                on.push(i);
+            }
+
+            i += 1;
+            lights >>= 1;
+        }
+
+        on
     }
 }
 
 fn main() {
-    let bulbs = vec![100, 100, 100];
+    let bulbs = vec![10, 30, 20, 10];
     println!("{:?}", Solution::toggle_light_bulbs(bulbs));
 }
