@@ -35,4 +35,8 @@ path = "src/672.rs"
 name = "3842"
 path = "src/3842.rs"
 
+[[bin]]
+name = "3894"
+path = "src/3894.rs"
+
 [dependencies]
